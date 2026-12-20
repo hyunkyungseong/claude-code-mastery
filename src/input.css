@@ -1,0 +1,186 @@
+/* Tailwind CSS 진입 파일. 빌드 결과는 css/style.css로 출력됨 */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 색상 토큰: 라이트(기본값) */
+:root {
+  --c-bg: 248 250 252; /* slate-50 */
+  --c-fg: 15 23 42; /* slate-900 */
+  --c-muted: 71 85 105; /* slate-600 */
+  --c-accent: 180 83 9; /* amber-700 (흰 배경에서 대비 확보) */
+  color-scheme: light;
+}
+
+/* 색상 토큰: 다크 (html.dark) */
+.dark {
+  --c-bg: 7 12 24; /* 깊은 네이비 */
+  --c-fg: 241 245 249; /* slate-100 */
+  --c-muted: 148 163 184; /* slate-400 */
+  --c-accent: 251 191 36; /* amber-400 */
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    word-break: keep-all; /* 한글 어절 단위 줄바꿈 */
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg;
+  }
+
+  /* 테마 토글 아이콘: 다크일 때 해(라이트로 전환), 라이트일 때 달(다크로 전환) */
+  .theme-sun {
+    display: none;
+  }
+  .dark .theme-sun {
+    display: inline-block;
+  }
+  .dark .theme-moon {
+    display: none;
+  }
+}
+
+/* 공용 컴포넌트: 섹션 간격, 카드, 버튼은 여기서만 정의하고 index.html에서는 클래스명만 사용 */
+@layer components {
+  /* 컨테이너 폭과 좌우 여백 (모든 섹션 공통) */
+  .container-page {
+    @apply mx-auto max-w-5xl px-5 sm:px-8;
+  }
+
+  /* 섹션 상하 간격 (모든 섹션 공통). scroll-mt는 고정 네비 높이 보정 */
+  .section {
+    @apply scroll-mt-28 py-20 md:py-28;
+  }
+
+  .section-head {
+    @apply mb-10 md:mb-14;
+  }
+
+  .section-eyebrow {
+    @apply mb-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent;
+  }
+
+  .section-title {
+    @apply text-3xl font-bold tracking-tight text-fg md:text-4xl;
+  }
+
+  /* 기본 카드 (호버 시 살짝 떠오르고 테두리 강조) */
+  .card {
+    @apply rounded-2xl border border-fg/10 bg-fg/[0.04] p-6 transition duration-300 hover:-translate-y-0.5 hover:border-accent/40;
+  }
+
+  /* 히어로 통계 카드 (호버 효과 없음) */
+  .stat-card {
+    @apply rounded-2xl border border-fg/10 bg-fg/[0.04] p-5 backdrop-blur;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border border-fg/10 bg-fg/[0.05] px-3 py-1 text-xs font-medium text-muted;
+  }
+
+  .mono-badge {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/15 font-mono text-sm font-bold text-accent;
+  }
+
+  .btn-pill {
+    @apply inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-sm font-semibold text-bg transition hover:opacity-90;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-full border border-fg/15 px-5 py-2.5 text-sm font-semibold text-fg transition hover:border-accent/50 hover:text-accent;
+  }
+
+  /* 메뉴 링크: js/main.js가 aria-current를 설정하면 알약 형태로 강조 */
+  .nav-link {
+    @apply text-muted transition hover:text-fg;
+  }
+
+  .nav-link[aria-current="true"] {
+    @apply bg-fg/10 font-semibold text-fg;
+  }
+
+  .float-tile {
+    @apply grid h-12 w-12 animate-float place-items-center rounded-xl border border-fg/10 bg-fg/[0.05] font-mono text-xs font-bold text-accent shadow-lg shadow-black/10;
+  }
+
+  .text-gradient {
+    background-image: linear-gradient(120deg, rgb(var(--c-accent)), rgb(var(--c-accent) / 0.55));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* 히어로 배경: 상단 앰버 글로우 + 가장자리가 페이드되는 점 격자 */
+  .hero-glow {
+    background: radial-gradient(50% 60% at 50% 0%, rgb(var(--c-accent) / 0.18), transparent 70%);
+  }
+
+  .hero-grid {
+    background-image: radial-gradient(rgb(var(--c-fg) / 0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  }
+}
+
+/* 스크롤 등장 효과: html.js가 있을 때만 숨김 (JS가 꺼져 있으면 내용은 그대로 보임) */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* 모션 축소 설정 사용자: 애니메이션과 전환을 끄고 콘텐츠를 바로 표시 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 인쇄: 라이트 흰 배경으로 고정하고 장식/내비게이션 숨김 */
+@media print {
+  html,
+  html.dark {
+    --c-bg: 255 255 255;
+    --c-fg: 0 0 0;
+    --c-muted: 64 64 64;
+    --c-accent: 0 0 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .card {
+    break-inside: avoid;
+  }
+}
